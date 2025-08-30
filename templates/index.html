@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNICHEM Multiple Cliques Browser</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .table-section {
+            flex: 2;
+            min-width: 0;
+        }
+        
+        .details-section {
+            flex: 1;
+            min-width: 400px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        select, input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        button {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        th:hover {
+            background-color: #e9ecef;
+        }
+        
+        .sortable:after {
+            content: ' ↕';
+            color: #ccc;
+        }
+        
+        .sort-asc:after {
+            content: ' ↑';
+            color: #007bff;
+        }
+        
+        .sort-desc:after {
+            content: ' ↓';
+            color: #007bff;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        tr.selected {
+            background-color: #e3f2fd !important;
+        }
+        
+        tbody tr {
+            cursor: pointer;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 6px 12px;
+            background: #6c757d;
+        }
+        
+        .pagination button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .pagination .current {
+            background: #007bff;
+        }
+        
+        .inchi-key {
+            font-family: monospace;
+            font-size: 11px;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .identifiers {
+            font-family: monospace;
+            font-size: 11px;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .clique-ids {
+            font-family: monospace;
+            font-size: 11px;
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .stats {
+            background: #e9f4ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .clique-details {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .clique-details h3 {
+            margin-top: 0;
+            color: #495057;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .clique-info {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .clique-info h4 {
+            margin: 0 0 10px 0;
+            color: #007bff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .clique-label {
+            font-weight: bold;
+            color: #343a40;
+            margin-bottom: 8px;
+        }
+        
+        .identifier-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+        }
+        
+        .identifier-item {
+            padding: 2px 4px;
+            margin: 1px 0;
+            background: white;
+            border-radius: 2px;
+            border-left: 3px solid #28a745;
+        }
+        
+        .identifier-item.highlight {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            font-weight: bold;
+        }
+        
+        .loading-details {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error-details {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>UNICHEM Multiple Cliques Browser</h1>
+        
+        <div class="stats" id="stats">
+            Loading statistics...
+        </div>
+        
+        <div class="controls">
+            <label>
+                Sort by:
+                <select id="sortBy">
+                    <option value="member_sum">Total Members</option>
+                    <option value="num_identifiers">Number of Identifiers</option>
+                    <option value="num_cliques">Number of Cliques</option>
+                    <option value="inchi_key">InChI Key</option>
+                </select>
+            </label>
+            
+            <label>
+                Order:
+                <select id="sortOrder">
+                    <option value="desc">Descending</option>
+                    <option value="asc">Ascending</option>
+                </select>
+            </label>
+            
+            <label>
+                Per page:
+                <select id="perPage">
+                    <option value="25">25</option>
+                    <option value="50" selected>50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                </select>
+            </label>
+            
+            <label>
+                Database filter:
+                <select id="prefixFilter">
+                    <option value="">All databases</option>
+                    <option value="CHEBI">CHEBI only</option>
+                    <option value="PUBCHEM">PUBCHEM only</option>
+                    <option value="GTOPDB">GTOPDB only</option>
+                    <option value="UNII">UNII only</option>
+                    <option value="KEGG">KEGG only</option>
+                    <option value="DrugCentral">DrugCentral only</option>
+                    <option value="DRUGBANK">DRUGBANK only</option>
+                </select>
+            </label>
+            
+            <button onclick="loadData()">Refresh</button>
+        </div>
+        
+        <div class="main-content">
+            <div class="table-section">
+                <div id="loading" class="loading">Loading data...</div>
+                
+                <table id="dataTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="inchi_key">InChI Key</th>
+                            <th class="sortable" data-sort="identifiers">Identifiers</th>
+                            <th class="sortable" data-sort="num_identifiers">Count</th>
+                            <th class="sortable" data-sort="num_unresolved">Unresolved</th>
+                            <th class="sortable" data-sort="num_cliques">Cliques</th>
+                            <th class="sortable" data-sort="member_sum">Total Members</th>
+                            <th>Member Counts</th>
+                            <th>Clique IDs</th>
+                            <th>Clique Names</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+                
+                <div class="pagination" id="pagination"></div>
+            </div>
+            
+            <div class="details-section">
+                <div id="cliqueDetails" class="clique-details" style="display: none;">
+                    <h3>Clique Details</h3>
+                    <div id="cliqueDetailsContent">
+                        <div class="loading-details">Select a row to view clique details</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentSort = 'member_sum';
+        let currentOrder = 'desc';
+        let currentPerPage = 50;
+        let currentPrefix = '';
+        
+        function loadData() {
+            const loading = document.getElementById('loading');
+            const table = document.getElementById('dataTable');
+            
+            loading.style.display = 'block';
+            table.style.display = 'none';
+            
+            const params = new URLSearchParams({
+                page: currentPage,
+                per_page: currentPerPage,
+                sort_by: currentSort,
+                sort_order: currentOrder,
+                prefix_filter: currentPrefix
+            });
+            
+            fetch(`/api/data?${params}`)
+                .then(response => response.json())
+                .then(data => {
+                    updateStats(data.total);
+                    updateTable(data.data);
+                    updatePagination(data.page, data.total_pages, data.total);
+                    totalPages = data.total_pages;
+                    
+                    loading.style.display = 'none';
+                    table.style.display = 'table';
+                })
+                .catch(error => {
+                    console.error('Error loading data:', error);
+                    loading.innerHTML = 'Error loading data. Please try again.';
+                });
+        }
+        
+        function updateStats(total) {
+            document.getElementById('stats').innerHTML = 
+                `<strong>Total Records:</strong> ${total.toLocaleString()} rows where identifiers resolve to multiple cliques`;
+        }
+        
+        function updateTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            // Update sort indicators
+            document.querySelectorAll('th').forEach(th => {
+                th.className = th.className.replace(/sort-(asc|desc)/, '');
+                if (th.classList.contains('sortable')) {
+                    th.classList.add('sortable');
+                }
+            });
+            
+            const currentHeader = document.querySelector(`th[data-sort="${currentSort}"]`);
+            if (currentHeader) {
+                currentHeader.classList.add(`sort-${currentOrder}`);
+            }
+            
+            data.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="inchi-key" title="${row.inchi_key}">${row.inchi_key}</td>
+                    <td class="identifiers" title="${row.identifiers}">${row.identifiers}</td>
+                    <td>${row.num_identifiers}</td>
+                    <td>${row.num_unresolved}</td>
+                    <td>${row.num_cliques}</td>
+                    <td>${row.member_sum || 0}</td>
+                    <td>${row.clique_member_counts || ''}</td>
+                    <td class="clique-ids" title="${row.clique_ids || ''}">${row.clique_ids || ''}</td>
+                    <td class="clique-names" title="${row.clique_names || ''}">${row.clique_names || ''}</td>
+                `;
+                
+                // Add click handler for row
+                tr.addEventListener('click', () => {
+                    // Remove selection from other rows
+                    document.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
+                    // Select this row
+                    tr.classList.add('selected');
+                    // Load clique details
+                    loadCliqueDetails(row);
+                });
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function loadCliqueDetails(row) {
+            const detailsPanel = document.getElementById('cliqueDetails');
+            const content = document.getElementById('cliqueDetailsContent');
+            
+            // Show loading
+            content.innerHTML = '<div class="loading-details">Loading clique details...</div>';
+            detailsPanel.style.display = 'block';
+            
+            const cliqueIds = row.clique_ids;
+            if (!cliqueIds) {
+                content.innerHTML = '<div class="error-details">No clique IDs available</div>';
+                return;
+            }
+            
+            // Fetch clique details from API
+            fetch(`/api/clique_details?clique_ids=${encodeURIComponent(cliqueIds)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        content.innerHTML = `<div class="error-details">Error: ${data.error}</div>`;
+                        return;
+                    }
+                    
+                    displayCliqueDetails(data, row);
+                })
+                .catch(error => {
+                    console.error('Error loading clique details:', error);
+                    content.innerHTML = '<div class="error-details">Failed to load clique details</div>';
+                });
+        }
+        
+        function getIdentifierUrl(identifier) {
+            if (identifier.startsWith('CHEBI:')) {
+                return `https://www.ebi.ac.uk/chebi/searchId.do?chebiId=${identifier}`;
+            } else if (identifier.startsWith('KEGG.COMPOUND:')) {
+                // Extract the compound ID (e.g., KEGG.COMPOUND:C00806 -> C00806)
+                const compoundId = identifier.replace('KEGG.COMPOUND:', '');
+                return `https://www.genome.jp/dbget-bin/www_bget?cpd:${compoundId}`;
+            } else if (identifier.startsWith('PUBCHEM.COMPOUND:')) {
+                // Extract the compound ID (e.g., PUBCHEM.COMPOUND:6305 -> 6305)
+                const compoundId = identifier.replace('PUBCHEM.COMPOUND:', '');
+                return `https://pubchem.ncbi.nlm.nih.gov/compound/${compoundId}`;
+            } else if (identifier.startsWith('MESH:')) {
+                // Extract the mesh ID (e.g., MESH:D012828 -> D012828)
+                const meshId = identifier.replace('MESH:', '');
+                return `https://id.nlm.nih.gov/mesh/${meshId}.html`;
+            } else if (identifier.startsWith('DrugCentral:')) {
+                // Extract the drug ID (e.g., DrugCentral:254 -> 254)
+                const drugId = identifier.replace('DrugCentral:', '');
+                return `https://drugcentral.org/drugcard/${drugId}`;
+            } else if (identifier.startsWith('GTOPDB:')) {
+                // Extract the ligand ID (e.g., GTOPDB:724 -> 724)
+                const ligandId = identifier.replace('GTOPDB:', '');
+                return `https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=${ligandId}`;
+            } else if (identifier.startsWith('DRUGBANK:')) {
+                // Extract the drug ID (e.g., DRUGBANK:DB01744 -> DB01744)
+                const drugId = identifier.replace('DRUGBANK:', '');
+                return `https://go.drugbank.com/drugs/${drugId}`;
+            } else if (identifier.startsWith('CHEMBL.COMPOUND:')) {
+                // Extract the compound ID (e.g., CHEMBL.COMPOUND:CHEMBL504760 -> CHEMBL504760)
+                const compoundId = identifier.replace('CHEMBL.COMPOUND:', '');
+                return `https://www.ebi.ac.uk/chembl/explore/compound/${compoundId}`;
+            }
+            return null;
+        }
+        
+        function formatIdentifier(identifier, label, isInputId) {
+            const url = getIdentifierUrl(identifier);
+            const highlightClass = isInputId ? 'highlight' : '';
+            const labelText = label ? ` (${label})` : '';
+            
+            if (url) {
+                return `<div class="identifier-item ${highlightClass}">
+                    <a href="${url}" target="_blank" style="text-decoration: none; color: inherit;">
+                        ${identifier}${labelText}
+                        <span style="color: #007bff; font-size: 10px; margin-left: 5px;">🔗</span>
+                    </a>
+                </div>`;
+            } else {
+                return `<div class="identifier-item ${highlightClass}">${identifier}${labelText}</div>`;
+            }
+        }
+        
+        function displayCliqueDetails(apiData, row) {
+            const content = document.getElementById('cliqueDetailsContent');
+            const inputIdentifiers = row.identifiers.split(',');
+            
+            let html = `
+                <div style="margin-bottom: 15px;">
+                    <strong>InChI Key:</strong><br>
+                    <code style="font-size: 11px; word-break: break-all;">${row.inchi_key}</code>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>Input Identifiers:</strong><br>
+                    <code style="font-size: 11px;">${row.identifiers}</code>
+                </div>
+            `;
+            
+            const cliqueIds = row.clique_ids.split(',');
+            
+            cliqueIds.forEach((cliqueId, index) => {
+                const cliqueData = apiData[cliqueId];
+                if (cliqueData) {
+                    const label = cliqueData.id?.label || 'No label';
+                    const equivalentIds = cliqueData.equivalent_identifiers || [];
+                    
+                    html += `
+                        <div class="clique-info">
+                            <h4>Clique ${index + 1}: ${cliqueId}</h4>
+                            <div class="clique-label">${label}</div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>Total Members:</strong> ${equivalentIds.length}
+                            </div>
+                            <div style="margin-bottom: 8px;"><strong>All Identifiers:</strong></div>
+                            <div class="identifier-list">
+                    `;
+                    
+                    equivalentIds.forEach(equiv => {
+                        const isInputId = inputIdentifiers.includes(equiv.identifier);
+                        html += formatIdentifier(equiv.identifier, equiv.label, isInputId);
+                    });
+                    
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            content.innerHTML = html;
+        }
+        
+        function updatePagination(page, totalPages, total) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            // Previous button
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = 'Previous';
+            prevBtn.disabled = page === 1;
+            prevBtn.onclick = () => {
+                if (page > 1) {
+                    currentPage = page - 1;
+                    loadData();
+                }
+            };
+            pagination.appendChild(prevBtn);
+            
+            // Page numbers
+            const startPage = Math.max(1, page - 2);
+            const endPage = Math.min(totalPages, page + 2);
+            
+            if (startPage > 1) {
+                const btn = document.createElement('button');
+                btn.textContent = '1';
+                btn.onclick = () => {
+                    currentPage = 1;
+                    loadData();
+                };
+                pagination.appendChild(btn);
+                
+                if (startPage > 2) {
+                    const dots = document.createElement('span');
+                    dots.textContent = '...';
+                    dots.style.padding = '6px 12px';
+                    pagination.appendChild(dots);
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                if (i === page) {
+                    btn.classList.add('current');
+                }
+                btn.onclick = () => {
+                    currentPage = i;
+                    loadData();
+                };
+                pagination.appendChild(btn);
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const dots = document.createElement('span');
+                    dots.textContent = '...';
+                    dots.style.padding = '6px 12px';
+                    pagination.appendChild(dots);
+                }
+                
+                const btn = document.createElement('button');
+                btn.textContent = totalPages;
+                btn.onclick = () => {
+                    currentPage = totalPages;
+                    loadData();
+                };
+                pagination.appendChild(btn);
+            }
+            
+            // Next button
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next';
+            nextBtn.disabled = page === totalPages;
+            nextBtn.onclick = () => {
+                if (page < totalPages) {
+                    currentPage = page + 1;
+                    loadData();
+                }
+            };
+            pagination.appendChild(nextBtn);
+        }
+        
+        // Event listeners
+        document.getElementById('sortBy').addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            currentPage = 1;
+            loadData();
+        });
+        
+        document.getElementById('sortOrder').addEventListener('change', (e) => {
+            currentOrder = e.target.value;
+            currentPage = 1;
+            loadData();
+        });
+        
+        document.getElementById('perPage').addEventListener('change', (e) => {
+            currentPerPage = parseInt(e.target.value);
+            currentPage = 1;
+            loadData();
+        });
+        
+        document.getElementById('prefixFilter').addEventListener('change', (e) => {
+            currentPrefix = e.target.value;
+            currentPage = 1;
+            loadData();
+        });
+        
+        // Sortable column headers
+        document.querySelectorAll('th.sortable').forEach(th => {
+            th.addEventListener('click', () => {
+                const sortBy = th.dataset.sort;
+                if (currentSort === sortBy) {
+                    currentOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+                } else {
+                    currentSort = sortBy;
+                    currentOrder = sortBy === 'member_sum' ? 'desc' : 'asc';
+                }
+                currentPage = 1;
+                loadData();
+            });
+        });
+        
+        // Load initial data
+        loadData();
+    </script>
+</body>
+</html>
